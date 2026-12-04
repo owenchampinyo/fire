@@ -108,6 +108,7 @@ class MySim(GfxEngine):
                     # calculate the final probability of fire spreading                
                     wind_direction = self.model.get_parameter_value("wind_direction")
                     cell_direction = direction(row, col, other_row, other_col)
+                    wind_speed = self.model.get_perameter_value("wind_speed")
     
                     prob_wind = 1 #fire_wind(self.model.get_parameter_value("wind_direction"))
 
