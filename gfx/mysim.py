@@ -21,7 +21,7 @@ model_parameters = {
 
 ### USEFUL FUNCTIONS HERE ###
 
-clamper = u.clamp(0.05, 2)
+clamper = u.clamp(0.01, 2)
 
 directions = {
     (-1, 0): 0,
@@ -33,6 +33,7 @@ directions = {
     (0, -1): 270,
     (-1, -1): 315
 }
+
 
 #
 # this function returns the direction, in degrees, of the cell from row, col
@@ -49,16 +50,13 @@ directions = {
 def direction(row, col, to_row, to_col):
     return directions[(to_row - row, to_col - col)]
 
-def fire_slope(dH, scale):
-    H = m.sqrt(dH * dH + scale * scale)
-    return clamper(1 + 30*m.sin(dH / H))
+def fire_slope(slope):
+    angle_slope = m.atan(slope)
+    return clamper(1 + 30*m.cos(angle_slope))
 
-def fire_wind(fire_wind):
-    fire_direction = (other_row, other_col)- (row, col)
-    module1 = m.sqrt(fire_direction[0] + fire_direction[1])
-    vec.wind_direction = (m.cos(wind_direction) * wind_intensity, m.sin(wind_direction) * wind_intensity)
-    angle = m.arccos((np.dot([fire_direction, vec.wind_direction]))/(module1*wind_intesity))
-    return clamper(1 + m.cos(angle))
+def fire_wind(wind_direction, cell_direction, wind_speed):
+    angle = (wind_direction - cell_direction) / 180 * m.pi 
+    return clamper(1 + m.cos(angle)* wind_speed) 
 
 # sub-class the Engine and create your custom update function for each cell of the simulation
 class MySim(GfxEngine):
@@ -108,11 +106,11 @@ class MySim(GfxEngine):
                     # calculate the final probability of fire spreading                
                     wind_direction = self.model.get_parameter_value("wind_direction")
                     cell_direction = direction(row, col, other_row, other_col)
-                    wind_speed = self.model.get_perameter_value("wind_speed")
+                    wind_speed = self.model.get_parameter_value("wind_speed")
     
-                    prob_wind = 1 #fire_wind(self.model.get_parameter_value("wind_direction"))
+                    prob_wind = fire_wind(wind_direction, cell_direction, wind_speed) #fire_wind(self.model.get_parameter_value("wind_direction"))
 
-                    prob_slope = 0.01 if slope < 0 else 1 
+                    prob_slope = 0.01 if slope < 0 else 1
  
                     other_cell_veg_density = self.model.get_state_veg_density(other_row, other_col)
 
@@ -120,9 +118,7 @@ class MySim(GfxEngine):
 
                     #prob_humidity = 1
 
-                    probability_of_fire_spread = prob_wind
-                    # prob_density * prob_slope * prob_wind
-
+                    probability_of_fire_spread = prob_wind * prob_density * prob_slope *
                     # in the event of fire spread, change the other cell to an ignition
                     if random() <= probability_of_fire_spread:
                         self.set_state(other_row, other_col, self.model.STATE_IGNITION, self.model.get_parameter_value("max_ignition_time"))
