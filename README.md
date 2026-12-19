@@ -41,3 +41,6 @@ other options are available, "run slope", "run big" for different maps.
 |Q|Quit simulation|
 
 Use the mouse to create ignition points.  Parameters can be updated on the parameter dialog.
+
+## Data
+Map data can be downloaded from [opentopography](https://portal.opentopography.org/)
