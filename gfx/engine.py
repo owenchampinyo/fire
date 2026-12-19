@@ -42,7 +42,7 @@ class GfxEngine:
             window_display_title = "parameters")
 
         # cell data, clean up
-        info_width = 60
+        info_width = 70
         self.__row_label = pygame_gui.elements.UILabel(
             relative_rect = pygame.Rect(gap_width, gap_depth, info_width, element_depth),
             manager = self.__manager,
@@ -69,7 +69,7 @@ class GfxEngine:
             relative_rect = pygame.Rect(gap_depth, 2 * gap_depth + element_depth, info_width, element_depth),
             manager = self.__manager,
             container = self.__container,
-            text = "vegitation")
+            text = "vegetation")
         self.__veg = pygame_gui.elements.UILabel(
             relative_rect = pygame.Rect(2 * gap_width + info_width, 2 * gap_depth + element_depth, info_width, element_depth),
             manager = self.__manager,
@@ -113,6 +113,11 @@ class GfxEngine:
                 self.__inputs[parameter]["input"].set_text(str(self.model.get_parameter_value(parameter)))
                 self.__inputs[parameter]["input"].set_allowed_characters(allowed_chars)
 
+        self.__stop_start_button = pygame_gui.elements.UIButton(
+            relative_rect = pygame.Rect(gap_width, seq(len(self.model.get_parameters())), input_width, element_depth),
+            manager = self.__manager,
+            container = self.__container,
+            text = "START")
         self.__update_params_button = pygame_gui.elements.UIButton(
             relative_rect = pygame.Rect(window_width - (input_width + gap_width), seq(len(self.model.get_parameters())), input_width, element_depth),
             manager = self.__manager,
@@ -148,12 +153,19 @@ class GfxEngine:
         rect = (self.__surface.get_width() * self.__sim_scale, self.__surface.get_height() * self.__sim_scale)
         self.__render_surface = pygame.transform.scale(self.__surface, rect)
 
+    def stop_start(self):
+        self.__sim_running = not self.__sim_running
+        if self.__sim_running:
+            self.__stop_start_button.set_text("STOP")
+        else:
+            self.__stop_start_button.set_text("START")
+
     def process_game_events(self, event):
         if event.type == pygame.KEYUP:
             if event.key == pygame.K_q:
                 self.__running = False
             if event.key == pygame.K_s:
-                self.__sim_running = not self.__sim_running
+                self.stop_start()
             if event.key == pygame.K_r:
                 self.reset()
         elif event.type == pygame.MOUSEBUTTONDOWN:
@@ -176,8 +188,8 @@ class GfxEngine:
                 self.__mouse_hover_pos = (row, col)
                 self.__row.set_text(str(row))
                 self.__col.set_text(str(col))
-                self.__veg.set_text(str(self.model.get_state_veg_density(row, col)))
-                self.__hum.set_text(str(self.model.get_state_veg_humidity(row, col)))
+                self.__veg.set_text("%.2f" % self.model.get_state_veg_density(row, col))
+                self.__hum.set_text("%.2f" % self.model.get_state_veg_humidity(row, col))
             if self.__mouse_down:
                 mouse_delta = (mouse_pos[0] - self.__mouse_pos[0], mouse_pos[1] - self.__mouse_pos[1])
                 self.__sim_origin = (self.__sim_origin[0] + mouse_delta[0], self.__sim_origin[1] + mouse_delta[1])
@@ -185,12 +197,14 @@ class GfxEngine:
         elif event.type == pygame.MOUSEWHEEL:
             self.__sim_scale = max(1, self.__sim_scale - event.y)
             self.scale_surface()
-    
+            
     def process_window_events(self, event):
         if event.type == pygame_gui.UI_BUTTON_PRESSED:
             if event.ui_element == self.__update_params_button:
                 self.update_model_parameters()
                 self.reset()
+            if event.ui_element == self.__stop_start_button:
+                self.stop_start()
         return self.__manager.process_events(event) 
 
     def process_events(self):
