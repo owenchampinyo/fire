@@ -98,7 +98,13 @@ class Model:
 
     def set_parameter_value(self, name, value):
         self.__parameters[name]["value"] = value
+        
+    def has_parameter_values(self, name):
+        return "values" in self.__parameters[name]
 
+    def get_parameter_values(self, name):
+        return self.__parameters[name]["values"]
+        
     def get_state(self, row, col):
         return self.__state[(row, col)][self.IDX_STATE]
 
