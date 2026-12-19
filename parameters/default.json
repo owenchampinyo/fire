@@ -6,7 +6,7 @@
   "veg_humidity_decay": { "title": "vegitation humidity decay", "type": "float", "value": 2.0 },
   "max_ignition_time": { "title": "max ignition time (ms)", "type": "int", "value": 500 },
   "max_fire_time": { "title": "max fire time (ms)", "type": "int", "value": 2000 },
-  "wind_direction": { "title": "wind direction (degrees)", "type": "int", "value": 0 },
+  "wind_direction": { "title": "wind direction (degrees)", "type": "int", "value": 0, "values": [0, 45, 90, 135, 180, 225, 270, 315] },
   "wind_speed": { "title": "wind speed (m/s)", "type": "int", "value": 0 },
   "sun_angle": { "title": "sun angle (degrees)", "type": "int", "value": 45 }
 }
