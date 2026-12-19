@@ -98,12 +98,20 @@ class GfxEngine:
                 manager = self.__manager,
                 container = self.__container,
                 text = self.model.get_parameter_title(parameter))
-            self.__inputs[parameter]["input"] = pygame_gui.elements.UITextEntryLine(
-                relative_rect = pygame.Rect(label_width + 2 * gap_width, y, input_width, element_depth),
-                manager = self.__manager,
-                container = self.__container)
-            self.__inputs[parameter]["input"].set_text(str(self.model.get_parameter_value(parameter)))
-            self.__inputs[parameter]["input"].set_allowed_characters(allowed_chars)
+            if self.model.has_parameter_values(parameter):
+                self.__inputs[parameter]["input"] = pygame_gui.elements.UIDropDownMenu(
+                    options_list = [str(x) for x in self.model.get_parameter_values(parameter)],
+                    starting_option = str(self.model.get_parameter_value(parameter)),
+                    relative_rect = pygame.Rect(label_width + 2 * gap_width, y, input_width, element_depth),
+                    manager = self.__manager,
+                    container = self.__container)
+            else:
+                self.__inputs[parameter]["input"] = pygame_gui.elements.UITextEntryLine(
+                    relative_rect = pygame.Rect(label_width + 2 * gap_width, y, input_width, element_depth),
+                    manager = self.__manager,
+                    container = self.__container)
+                self.__inputs[parameter]["input"].set_text(str(self.model.get_parameter_value(parameter)))
+                self.__inputs[parameter]["input"].set_allowed_characters(allowed_chars)
 
         self.__update_params_button = pygame_gui.elements.UIButton(
             relative_rect = pygame.Rect(window_width - (input_width + gap_width), seq(len(self.model.get_parameters())), input_width, element_depth),
@@ -112,9 +120,14 @@ class GfxEngine:
             text = "update")
     
     def update_model_parameters(self):
+        print("\nmodel parameters")
         for parameter in self.model.get_parameters():
             typeStr = self.model.get_parameter_type(parameter)
-            valueStr = self.__inputs[parameter]["input"].get_text()
+            if self.model.has_parameter_values(parameter):
+                valueStr = self.__inputs[parameter]["input"].selected_option[0]
+            else:
+                valueStr = self.__inputs[parameter]["input"].get_text()
+            print("%s : %s : %s" % (parameter, typeStr, str(valueStr)))
             self.model.set_parameter_value(parameter, int(valueStr) if typeStr == "int" else float(valueStr)) 
 
     def reset_surface(self):
