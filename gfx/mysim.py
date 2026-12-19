@@ -4,21 +4,6 @@ import math as m
 import util.math as u
 import numpy as np
 
-### PUT YOUR CUSTOM FUNCTIONS HERE ###
-
-# simulation parameters
-model_parameters = {
-    "seed": 12345,                  # seed value for random generator       
-    "scale": 30,                    # baseline satellite data scale
-    "veg_probability": 0.9,         # baseline probability of vegitation (plants, trees etc.)
-    "veg_density_decay": 1.0,         # rate of vegitation density decay with altitude, exp(-height * decay)
-    "veg_humidity_decay": 2.0,        # rate of vegitation humidity decay with altitude exp(-height * decay)
-    "max_ignition_time": 500,       # max time ignition can smoulder (ms)
-    "max_fire_time": 2000,          # max time fire can burn (ms)
-    "wind_direction": 0,            # wind direction in degrees from north (up)
-    "sun_angle": 45,                # sun angle in degrees from horizon
-}
-
 ### USEFUL FUNCTIONS HERE ###
 
 clamper = u.clamp(0.01, 2)
@@ -118,7 +103,8 @@ class MySim(GfxEngine):
 
                     #prob_humidity = 1
 
-                    probability_of_fire_spread = prob_wind * prob_density * prob_slope *
+                    probability_of_fire_spread = prob_wind * prob_density * prob_slope
+                    
                     # in the event of fire spread, change the other cell to an ignition
                     if random() <= probability_of_fire_spread:
                         self.set_state(other_row, other_col, self.model.STATE_IGNITION, self.model.get_parameter_value("max_ignition_time"))
